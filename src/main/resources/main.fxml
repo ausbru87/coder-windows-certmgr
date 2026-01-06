@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+
+<VBox xmlns:fx="http://javafx.com/fxml" fx:controller="com.coder.filepush.MainController" spacing="10">
+    <padding><Insets top="15" right="15" bottom="15" left="15"/></padding>
+
+    <HBox spacing="10" alignment="CENTER_LEFT">
+        <Label text="Workspace:"/>
+        <ComboBox fx:id="workspaceCombo" prefWidth="250"/>
+        <Button text="Refresh" onAction="#refreshWorkspaces"/>
+    </HBox>
+
+    <HBox spacing="10" alignment="CENTER_LEFT">
+        <Label text="Remote Path:"/>
+        <TextField fx:id="remotePathField" prefWidth="250" promptText="/home/coder"/>
+    </HBox>
+
+    <Label text="Files in TEST_DATA:"/>
+    <ListView fx:id="fileListView" prefHeight="200"/>
+
+    <HBox spacing="10" alignment="CENTER">
+        <Button fx:id="pushButton" text="Push Files" onAction="#pushFiles" prefWidth="120"/>
+        <Button text="Refresh Files" onAction="#refreshFiles"/>
+        <CheckBox fx:id="debugCheckbox" text="Debug"/>
+    </HBox>
+
+    <Label fx:id="statusLabel" text="Ready"/>
+</VBox>
