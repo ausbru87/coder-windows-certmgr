@@ -42,6 +42,28 @@ public class CoderCliExecutor {
     /**
      * List available workspaces for the current user.
      */
+
+    /**
+     * Check if the user is logged in to a valid Coder instance.
+     * Returns null if logged in, or an error message if not.
+     */
+    public static String checkLoginStatus() {
+        try {
+            ProcessBuilder pb = new ProcessBuilder(CODER_CLI, "whoami");
+            pb.redirectErrorStream(true);
+            Process process = pb.start();
+            String output = new String(process.getInputStream().readAllBytes()).trim();
+            int exitCode = process.waitFor();
+            
+            if (exitCode != 0) {
+                return "Not logged in to Coder. Please run: coder login <url>";
+            }
+            return null; // logged in successfully
+        } catch (Exception e) {
+            return "Failed to check login status: " + e.getMessage();
+        }
+    }
+
     public List<String> listWorkspaces() {
         ProcessResult result = commandRunner.run(List.of(CODER_CLI, "list"));
         return parseWorkspaceList(result.output());

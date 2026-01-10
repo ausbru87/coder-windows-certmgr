@@ -73,7 +73,7 @@ public class CertificatePusher {
      */
     public boolean createDirectory(String workspace, String path) {
         ProcessResult result = commandRunner.run(List.of(
-            CODER_CLI, "ssh", workspace, "mkdir", "-p", path
+            CODER_CLI, "ssh", workspace, "--", "mkdir", "-p", path
         ));
         if (debug) System.out.println("[DEBUG] mkdir result: " + result.exitCode());
         return result.exitCode() == 0;
@@ -99,7 +99,7 @@ public class CertificatePusher {
      */
     public boolean setPermissions(String workspace, String remotePath, String permissions) {
         ProcessResult result = commandRunner.run(List.of(
-            CODER_CLI, "ssh", workspace, "chmod", permissions, remotePath
+            CODER_CLI, "ssh", workspace, "--", "chmod", permissions, remotePath
         ));
         if (debug) System.out.println("[DEBUG] chmod result: " + result.exitCode());
         return result.exitCode() == 0;
@@ -110,7 +110,7 @@ public class CertificatePusher {
      */
     public boolean verifyPermissions(String workspace, String remotePath, String expectedPermissions) {
         ProcessResult result = commandRunner.run(List.of(
-            CODER_CLI, "ssh", workspace, "stat", "-c", "%a", remotePath
+            CODER_CLI, "ssh", workspace, "--", "stat", "-c", "%a", remotePath
         ));
         if (debug) System.out.println("[DEBUG] stat result: " + result.output());
         return result.exitCode() == 0 && result.output().trim().equals(expectedPermissions);

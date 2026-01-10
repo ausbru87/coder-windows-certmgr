@@ -23,6 +23,15 @@ public class MainController {
 
     @FXML
     public void initialize() {
+        // Check if user is logged in to Coder
+        String loginError = CoderCliExecutor.checkLoginStatus();
+        if (loginError != null) {
+            statusLabel.setText(loginError);
+            pushButton.setDisable(true);
+            showAlert("Coder Login Required", loginError);
+            return;
+        }
+        
         refreshWorkspaces();
         refreshCertificates();
     }
