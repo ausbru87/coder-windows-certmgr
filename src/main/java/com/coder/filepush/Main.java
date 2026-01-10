@@ -7,6 +7,10 @@ import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.stage.Stage;
 
+/**
+ * JavaFX application entry point.
+ * Checks for Coder CLI availability before launching the main UI.
+ */
 public class Main extends Application {
 
     @Override

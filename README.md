@@ -1,16 +1,19 @@
-# Coder File Push
+# Coder Windows Certificate Manager
 
-A simple JavaFX GUI application for pushing files to [Coder](https://coder.com) workspaces on Windows 10/11.
+A JavaFX GUI application for pushing Windows certificates to [Coder](https://coder.com) Linux workspaces.
 
-![Java](https://img.shields.io/badge/Java-25-orange)
+![Java](https://img.shields.io/badge/Java-17+-orange)
 ![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11-blue)
 ![License](https://img.shields.io/badge/License-MIT-green)
 
 ## Features
 
+- **Certificate Selection** - Browse Windows Certificate Store for signing and encryption certificates
 - **Workspace Selection** - Lists all available Coder workspaces
-- **File Transfer** - Push files from local `TEST_DATA` folder to remote workspace
+- **Secure Export** - Exports certificates as PKCS12 with PIN protection
+- **Remote Installation** - Pushes certificates to Linux workspace at `~/.pki/`
 - **Integrity Verification** - SHA-256 checksum verification after transfer
+- **Login Validation** - Checks Coder authentication status on startup
 - **Debug Mode** - Optional verbose output for troubleshooting
 
 ## Prerequisites
@@ -61,68 +64,86 @@ mvn javafx:run
 ## Usage
 
 1. Launch the application
-2. Select a workspace from the dropdown
-3. Place files in the `TEST_DATA/` folder
-4. Set remote destination path (default: `/home/coder`)
-5. Click **Push Files**
-6. Check status - files show `[VERIFIED]` when checksum matches
+2. Login check runs automatically - if not logged in, you'll be prompted to run `coder login <url>`
+3. Select a workspace from the dropdown
+4. Select signing and/or encryption certificates from the Windows Certificate Store
+5. Enter your certificate PIN/password when prompted
+6. Click **Push Certificates**
+7. Certificates are exported as PKCS12 and pushed to `~/.pki/` on the workspace
+
+### Verifying Installation
+
+After pushing certificates, verify on the Linux workspace:
+
+```bash
+# Check files exist
+coder ssh <workspace> -- ls -la ~/.pki/
+
+# View certificate details
+coder ssh <workspace> -- openssl pkcs12 -in ~/.pki/signing-cert.p12 -info -nokeys
+```
 
 ## Project Structure
 
 ```
-coder-file-push/
+coder-windows-certmgr/
 ├── pom.xml                          # Maven build config
 ├── README.md
-├── TEST_DATA/                       # Place files here to push
-│   └── sample.txt
+├── scripts/
+│   ├── create-test-certs.ps1        # Create test certificates
+│   └── remove-test-certs.ps1        # Remove test certificates
 └── src/
     ├── main/
     │   ├── java/com/coder/filepush/
     │   │   ├── Main.java            # JavaFX entry point
     │   │   ├── MainController.java  # UI controller
-    │   │   ├── CoderCliExecutor.java# CLI wrapper
-    │   │   ├── CommandRunner.java   # Interface for testability
+    │   │   ├── CertificateInfo.java # Certificate DTO
+    │   │   ├── CertificateManager.java # Windows cert store access
+    │   │   ├── CertificatePusher.java  # Remote cert installation
+    │   │   ├── CoderCliExecutor.java   # Coder CLI wrapper
+    │   │   ├── CommandRunner.java      # Interface for testability
     │   │   ├── DefaultCommandRunner.java
     │   │   └── ProcessResult.java
     │   └── resources/
     │       └── main.fxml            # UI layout
     └── test/
         └── java/com/coder/filepush/
+            ├── CertificateManagerTest.java
+            ├── CertificatePusherTest.java
             └── CoderCliExecutorTest.java
 ```
 
 ## Testing
 
 ```cmd
+# Run unit tests
 mvn test
+
+# Create test certificates (Windows)
+powershell -ExecutionPolicy Bypass -File scripts/create-test-certs.ps1
+
+# Remove test certificates
+powershell -ExecutionPolicy Bypass -File scripts/remove-test-certs.ps1
 ```
 
-8 unit tests with mocked CLI interactions:
-- Checksum calculation
-- Workspace list parsing
-- Push success/failure
-- Verification match/mismatch
-
-## Requirements Compliance
-
-| REQ | Description | Status |
-|-----|-------------|--------|
-| REQ_001 | GUI on Windows 10/11 | ✅ JavaFX |
-| REQ_002 | Modern stable Java | ✅ Java 17+ LTS |
-| REQ_003 | Use installed Coder CLI | ✅ Checks on startup |
-| REQ_004 | Use ./TEST_DATA folder | ✅ Hardcoded |
-| REQ_005 | Simple as possible | ✅ Single window |
-| REQ_006 | Show/select workspaces | ✅ Dropdown |
+Unit tests cover:
+- Certificate manager operations
+- Certificate pusher with mocked SSH
+- Coder CLI executor
+- Checksum verification
 
 ## Architecture
 
 ```mermaid
 graph LR
     A[GUI] --> B[MainController]
-    B --> C[CoderCliExecutor]
-    C --> D[CommandRunner]
-    D --> E[coder CLI]
-    E --> F[Workspace]
+    B --> C[CertificateManager]
+    B --> D[CertificatePusher]
+    C --> E[Windows Cert Store]
+    D --> F[CoderCliExecutor]
+    F --> G[CommandRunner]
+    G --> H[coder CLI]
+    H --> I[Linux Workspace]
 ```
 
 ## License

@@ -5,6 +5,10 @@ import java.io.InputStreamReader;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
+/**
+ * Default implementation of CommandRunner that executes commands via ProcessBuilder.
+ * Handles command execution with timeout (30 seconds) and captures stdout/stderr.
+ */
 public class DefaultCommandRunner implements CommandRunner {
 
     @Override
