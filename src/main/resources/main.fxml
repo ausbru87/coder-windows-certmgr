@@ -12,17 +12,22 @@
         <Button text="Refresh" onAction="#refreshWorkspaces"/>
     </HBox>
 
+    <Separator/>
+
+    <Label text="Signing Certificate:" style="-fx-font-weight: bold"/>
+    <ComboBox fx:id="signingCertCombo" prefWidth="400" promptText="Select signing certificate"/>
+
+    <Label text="Encryption Certificate:" style="-fx-font-weight: bold"/>
+    <ComboBox fx:id="encryptionCertCombo" prefWidth="400" promptText="Select encryption certificate"/>
+
     <HBox spacing="10" alignment="CENTER_LEFT">
-        <Label text="Remote Path:"/>
-        <TextField fx:id="remotePathField" prefWidth="250" promptText="/home/coder"/>
+        <Button text="Refresh Certificates" onAction="#refreshCertificates"/>
     </HBox>
 
-    <Label text="Files in TEST_DATA:"/>
-    <ListView fx:id="fileListView" prefHeight="200"/>
+    <Separator/>
 
     <HBox spacing="10" alignment="CENTER">
-        <Button fx:id="pushButton" text="Push Files" onAction="#pushFiles" prefWidth="120"/>
-        <Button text="Refresh Files" onAction="#refreshFiles"/>
+        <Button fx:id="pushButton" text="Push Certificates" onAction="#pushCertificates" prefWidth="150"/>
         <CheckBox fx:id="debugCheckbox" text="Debug"/>
     </HBox>
 
